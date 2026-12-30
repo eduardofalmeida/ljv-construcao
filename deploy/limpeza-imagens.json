@@ -1,0 +1,4 @@
+[
+  { "name": "apagar-antigas", "action": { "type": "Delete" }, "condition": { "tagState": "any", "olderThan": "1d" } },
+  { "name": "manter-2", "action": { "type": "Keep" }, "mostRecentVersions": { "keepCount": 2 } }
+]

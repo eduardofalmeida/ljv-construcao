@@ -1,5 +1,8 @@
 # Deploy na VPS Locaweb (4GB) — sem compilar na VPS
 
+> A VPS antiga foi desativada. O deploy atual é gratuito: veja [`gratis.md`](gratis.md).
+> Este guia serve só se um dia houver outra VPS.
+
 A VPS **não aguenta** Maven/Node no build. Compilar trava a máquina (SSH some).
 
 ## Caminho recomendado agora: build no Mac → envia imagens
@@ -9,15 +12,15 @@ A VPS **não aguenta** Maven/Node no build. Compilar trava a máquina (SSH some)
 ```bash
 cd ~/caminho/do/ljv-construcao
 git pull origin main
-bash deploy/ship-from-mac.sh
+VPS=root@IP_DA_VPS bash deploy/ship-from-mac.sh
 ```
 
 Isso:
 1. Compila backend + frontend **no Mac**
-2. Envia as imagens por SSH para `177.153.22.65`
+2. Envia as imagens por SSH para `IP_DA_VPS`
 3. Sobe Postgres + app na VPS
 
-Login: http://177.153.22.65/login → `admin` / `admin123`
+Login: http://IP_DA_VPS/login → `admin` / senha definida em `APP_ADMIN_PASSWORD`
 
 ### Na VPS (só se as imagens já estiverem lá)
 
@@ -31,8 +34,8 @@ bash deploy/up-prod.sh
 
 | Tipo | Nome | Dados |
 |------|------|--------|
-| A | `@` | `177.153.22.65` |
-| A | `www` | `177.153.22.65` |
+| A | `@` | `IP_DA_VPS` |
+| A | `www` | `IP_DA_VPS` |
 
 ## Depois: imagens pelo GitHub Actions (GHCR)
 
@@ -63,7 +66,7 @@ Isso estoura a RAM de 4GB.
 ## Comandos úteis
 
 ```bash
-ssh root@177.153.22.65
+ssh root@IP_DA_VPS
 cd /opt/ljv-construcao
 docker compose -f docker-compose.prod.yml --env-file .env.prod ps
 docker logs -f ljv-backend

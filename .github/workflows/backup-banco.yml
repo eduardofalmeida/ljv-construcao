@@ -1,0 +1,35 @@
+name: Backup do banco
+
+# Segredos (Settings > Secrets and variables > Actions):
+#   BACKUP_DATABASE_URL  connection string direta do Neon (sem -pooler)
+#   BACKUP_PASSPHRASE    frase longa; sem ela o backup não abre
+on:
+  schedule:
+    - cron: "17 6 * * *" # 03:17 em Brasília
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Copiar e criptografar
+        run: |
+          set -euo pipefail
+          [[ -n "$BACKUP_DATABASE_URL" ]] || { echo "::error::Falta o segredo BACKUP_DATABASE_URL"; exit 1; }
+          [[ ${#BACKUP_PASSPHRASE} -ge 20 ]] || { echo "::error::BACKUP_PASSPHRASE precisa de 20+ caracteres"; exit 1; }
+          docker run --rm -e BACKUP_DATABASE_URL postgres:18-alpine \
+            sh -c 'pg_dump --format=custom --no-owner --no-acl "$BACKUP_DATABASE_URL"' \
+            | gpg --batch --pinentry-mode loopback --passphrase-fd 3 --symmetric --cipher-algo AES256 \
+                -o ljv.dump.gpg 3<<<"$BACKUP_PASSPHRASE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backup-${{ github.run_id }}
+          path: ljv.dump.gpg
+          retention-days: 30
+          if-no-files-found: error

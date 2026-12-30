@@ -52,5 +52,4 @@ echo "==> Subindo Postgres + backend + frontend"
 echo "==> Status"
 "${COMPOSE[@]}" ps
 echo
-echo "Site: http://177.153.22.65  |  http://www.ljvconstrucao.com.br"
-echo "Login: admin / admin123"
+echo "Login: admin / senha definida em APP_ADMIN_PASSWORD"

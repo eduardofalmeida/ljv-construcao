@@ -150,22 +150,13 @@ A identidade visual da LJV Construção foi desenvolvida com:
 
 ---
 
-## Deploy na VPS (Locaweb)
+## Deploy gratuito (produção)
 
-Stack de produção: Postgres + Spring Boot + Nginx (frontend).
+Firebase Hosting (frontend) + Cloud Run (backend) + Neon (Postgres).
 
-Guia completo: [`deploy/locaweb-vps.md`](deploy/locaweb-vps.md)
+Guia completo: [`deploy/gratis.md`](deploy/gratis.md)
 
-Resumo:
-
-**Não compile na VPS 4GB** (trava). No Mac com Docker:
-
-```bash
-cp .env.prod.example .env.prod   # na VPS, uma vez
-bash deploy/ship-from-mac.sh     # build no Mac + envia imagens + sobe
-```
-
-Acesso: `http://www.ljvconstrucao.com.br` (ou `http://177.153.22.65`). Login: `admin` / `admin123`.
+O guia antigo para VPS continua em [`deploy/locaweb-vps.md`](deploy/locaweb-vps.md).
 
 ---
 

@@ -6,7 +6,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-VPS="${VPS:-root@177.153.22.65}"
+VPS="${VPS:?Informe o servidor: VPS=root@IP bash deploy/ship-from-mac.sh}"
 REMOTE_DIR="${REMOTE_DIR:-/opt/ljv-construcao}"
 
 echo "==> Build backend no Mac (Maven dentro do Docker — Mac aguenta)"
@@ -25,4 +25,4 @@ echo "==> Status"
 ssh "$VPS" "cd $REMOTE_DIR && docker compose -f docker-compose.prod.yml --env-file .env.prod ps"
 
 echo
-echo "Pronto. Abra http://177.153.22.65/login"
+echo "Pronto. Abra http://${VPS#*@}/login"

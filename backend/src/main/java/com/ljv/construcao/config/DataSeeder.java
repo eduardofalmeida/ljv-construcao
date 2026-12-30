@@ -21,12 +21,17 @@ import java.util.Map;
 @Slf4j
 public class DataSeeder {
 
+    private static final String SENHA_PADRAO_ANTIGA = "admin123";
+
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
     private final ConfiguracaoSiteRepository configuracaoSiteRepository;
 
     @Value("${app.dev.seed-data:true}")
     private boolean seedData;
+
+    @Value("${app.admin.password:}")
+    private String senhaAdmin;
 
     @Bean
     public CommandLineRunner ampliarFotoPerfil(JdbcTemplate jdbc) {
@@ -44,22 +49,7 @@ public class DataSeeder {
         return args -> {
             if (!seedData) return;
 
-            // Usuário admin
-            if (!usuarioRepository.existsByUsername("admin")) {
-                Usuario admin = new Usuario();
-                admin.setUsername("admin");
-                admin.setPassword(passwordEncoder.encode("admin123"));
-                admin.setNome("Administrador");
-                admin.setEmail("admin@ljvconstrucao.com.br");
-                admin.setPerfil(PerfilUsuario.ADMIN);
-                admin.setAtivo(true);
-                usuarioRepository.save(admin);
-                log.info("=================================================");
-                log.info("  Usuário de desenvolvimento criado:");
-                log.info("  Username: admin | Senha: admin123");
-                log.info("  ATENÇÃO: Não usar em produção!");
-                log.info("=================================================");
-            }
+            prepararAdmin();
 
             // Configurações padrão da landing page
             Map<String, String> defaults = Map.ofEntries(
@@ -112,5 +102,43 @@ public class DataSeeder {
                 }
             });
         };
+    }
+
+    /**
+     * Cria o admin com a senha configurada. Se o banco ainda tiver a senha padrão antiga,
+     * troca pela configurada. Uma senha escolhida pelo usuário nunca é alterada.
+     */
+    void prepararAdmin() {
+        boolean semSenha = senhaAdmin == null || senhaAdmin.isBlank();
+        Usuario admin = usuarioRepository.findByUsername("admin").orElse(null);
+
+        if (admin == null) {
+            if (semSenha) {
+                log.warn("Usuário admin não criado: defina APP_ADMIN_PASSWORD.");
+                return;
+            }
+            admin = new Usuario();
+            admin.setUsername("admin");
+            admin.setPassword(passwordEncoder.encode(senhaAdmin));
+            admin.setNome("Administrador");
+            admin.setEmail("admin@ljvconstrucao.com.br");
+            admin.setPerfil(PerfilUsuario.ADMIN);
+            admin.setAtivo(true);
+            usuarioRepository.save(admin);
+            log.info("Usuário admin criado.");
+            return;
+        }
+
+        if (SENHA_PADRAO_ANTIGA.equals(senhaAdmin)
+                || !passwordEncoder.matches(SENHA_PADRAO_ANTIGA, admin.getPassword())) {
+            return;
+        }
+        if (semSenha) {
+            log.warn("O admin ainda usa a senha padrão. Troque a senha ou defina APP_ADMIN_PASSWORD.");
+            return;
+        }
+        admin.setPassword(passwordEncoder.encode(senhaAdmin));
+        usuarioRepository.save(admin);
+        log.info("Senha padrão do admin substituída pela configurada.");
     }
 }
